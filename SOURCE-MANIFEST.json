@@ -22,6 +22,8 @@
       "metadata-only version increment",
       "prospective public source repository URL"
     ],
-    "published": false
+    "published": true,
+    "publishedAt": "2026-12-11T09:15:50.785021Z",
+    "recordUrl": "https://registry.modelcontextprotocol.io/v0.1/servers/capital.singularity.www%2Fpublic-information/versions/1.1.1"
   }
 }
