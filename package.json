@@ -1,0 +1,24 @@
+{
+  "name": "singularity-capital-public-mcp-source",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Source snapshot of the public Singularity Capital MCP endpoint",
+  "license": "UNLICENSED",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@sanity/client": "^7.17.0",
+    "next": "16.1.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.7.3"
+  }
+}
