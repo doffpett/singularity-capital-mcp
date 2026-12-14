@@ -10,9 +10,9 @@ Public source snapshot for the official Model Context Protocol (MCP) server of *
 
 ## Connect and search
 
-In an MCP-compatible client, add `https://www.singularity.capital/mcp` as a **Streamable HTTP** server and use the client's normal initialization flow. Requests use POST and return JSON; this endpoint has no persistent sessions or separate SSE connection. Do not send credentials. A browser GET to `/mcp` is not a connection test; use the [readable setup guide](https://www.singularity.capital/docs/mcp) or [server card](https://www.singularity.capital/mcp/server-card).
+In an MCP-compatible client, add `https://www.singularity.capital/mcp` as a **Streamable HTTP** server and use the client's normal initialization flow. Requests use POST and return JSON through a stateless transport. Connect without credentials. Use MCP initialization to test the connection. For a browser-readable overview, see the [setup guide](https://www.singularity.capital/docs/mcp) or [server card](https://www.singularity.capital/mcp/server-card).
 
-After initialization, call `tools/list` to discover the current schemas:
+After initialization, call `tools/list` to discover the current schemas.
 
 | Tool | Input | Result |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ After initialization, call `tools/list` to discover the current schemas:
 | `list_investments` | `{}` | Complete published portfolio, total and source URL. |
 | `search_investments` | Optional `query`, `category`, `status`, `limit`, `cursor` | Matching `items`, `total`, `limit`, `hasMore` and `nextCursor`. |
 
-For example, ask the client to find a published investment by company name. This MCP request searches for Appfarm; inspect the returned records rather than assuming a match or a fixed portfolio count:
+For example, ask the client to find a published investment by company name. This MCP request searches for Appfarm. Inspect the current results before reporting a match or portfolio count.
 
 ```json
 {
@@ -34,22 +34,22 @@ For example, ask the client to find a published investment by company name. This
 }
 ```
 
-Use the returned company name, description, category, status and official URL. Keep `query`, `category` and `status` unchanged when following `nextCursor`; restart without a cursor if the server returns `CURSOR_STALE`. The page limit is 1–100, default 20. An unavailable source returns `PORTFOLIO_UNAVAILABLE`, not an empty portfolio.
+Use the returned company name, description, category, status and official URL. Keep `query`, `category` and `status` unchanged when following `nextCursor`. Restart without a cursor if the server returns `CURSOR_STALE`. The page limit is 1–100, default 20. An unavailable source returns the error `PORTFOLIO_UNAVAILABLE`.
 
-For direct HTTP clients, the same public search is available through REST:
+For direct HTTP clients, the same public search is available through REST.
 
 ```sh
 curl --fail --silent --show-error \
   'https://www.singularity.capital/api/v1/investments?query=Appfarm&limit=5'
 ```
 
-[Company JSON](https://www.singularity.capital/api/company), [portfolio JSON](https://www.singularity.capital/api/investments) and [Markdown MCP instructions](https://www.singularity.capital/docs/mcp.md) are also available. The REST endpoints are part of the live website; this repository contains the MCP source snapshot, not all website routes.
+[Company JSON](https://www.singularity.capital/api/company), [portfolio JSON](https://www.singularity.capital/api/investments) and [Markdown MCP instructions](https://www.singularity.capital/docs/mcp.md) are also available. The REST endpoints are part of the live website. This repository contains the MCP source snapshot.
 
 ## Scope and operation
 
-These tools read the same published information shown on the website. They do not edit records, access private accounts, execute investments or send messages. Browser WebMCP controls are a [separate interface](https://www.singularity.capital/docs#webmcp) and are not part of this HTTP MCP server.
+The three tools are limited to reading the published information shown on the website. Browser WebMCP controls are available through a [separate interface](https://www.singularity.capital/docs#webmcp).
 
-The live endpoint is operated at `www.singularity.capital`; a commit to this snapshot repository does not deploy it. Consult the [API documentation](https://www.singularity.capital/docs) for current caching and error behavior. If a request fails, report the endpoint, method, HTTP status and public error code without credentials or private client logs.
+The live endpoint is operated at `www.singularity.capital`. Deployment is managed separately from changes to this snapshot repository. Consult the [API documentation](https://www.singularity.capital/docs) for current caching and error behavior. If a request fails, report the endpoint, method, HTTP status and public error code without credentials or private client logs.
 
 ## Source snapshot
 
