@@ -1,6 +1,59 @@
-# Singularity Capital public MCP source
+# Singularity Capital AS MCP server
 
-Source snapshot for the public Streamable HTTP MCP server at <https://www.singularity.capital/mcp>, version **1.1.0**. Its three read-only tools provide company information, the published portfolio, and filtered portfolio search with cursor pagination.
+Public source snapshot for the official Model Context Protocol (MCP) server of **Singularity Capital AS**, the investment company in Bergen, Norway. The live service provides company information, the published portfolio and filtered investment search. It is free, read-only and requires no account, API key or OAuth flow.
+
+- [MCP setup and tool reference](https://www.singularity.capital/docs/mcp)
+- [API documentation, errors, caching and version policy](https://www.singularity.capital/docs)
+- [Company and agent overview](https://www.singularity.capital/agents)
+- [Published investment portfolio](https://www.singularity.capital/portfolio)
+- [OpenAPI specification](https://www.singularity.capital/openapi.json)
+
+## Connect and search
+
+In an MCP-compatible client, add `https://www.singularity.capital/mcp` as a **Streamable HTTP** server and use the client's normal initialization flow. Requests use POST and return JSON; this endpoint has no persistent sessions or separate SSE connection. Do not send credentials. A browser GET to `/mcp` is not a connection test; use the [readable setup guide](https://www.singularity.capital/docs/mcp) or [server card](https://www.singularity.capital/mcp/server-card).
+
+After initialization, call `tools/list` to discover the current schemas:
+
+| Tool | Input | Result |
+| --- | --- | --- |
+| `get_company` | `{}` | Company identity, investment focus and public contact details. |
+| `list_investments` | `{}` | Complete published portfolio, total and source URL. |
+| `search_investments` | Optional `query`, `category`, `status`, `limit`, `cursor` | Matching `items`, `total`, `limit`, `hasMore` and `nextCursor`. |
+
+For example, ask the client to find a published investment by company name. This MCP request searches for Appfarm; inspect the returned records rather than assuming a match or a fixed portfolio count:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "search_investments",
+    "arguments": { "query": "Appfarm", "limit": 5 }
+  }
+}
+```
+
+Use the returned company name, description, category, status and official URL. Keep `query`, `category` and `status` unchanged when following `nextCursor`; restart without a cursor if the server returns `CURSOR_STALE`. The page limit is 1–100, default 20. An unavailable source returns `PORTFOLIO_UNAVAILABLE`, not an empty portfolio.
+
+For direct HTTP clients, the same public search is available through REST:
+
+```sh
+curl --fail --silent --show-error \
+  'https://www.singularity.capital/api/v1/investments?query=Appfarm&limit=5'
+```
+
+[Company JSON](https://www.singularity.capital/api/company), [portfolio JSON](https://www.singularity.capital/api/investments) and [Markdown MCP instructions](https://www.singularity.capital/docs/mcp.md) are also available. The REST endpoints are part of the live website; this repository contains the MCP source snapshot, not all website routes.
+
+## Scope and operation
+
+These tools read the same published information shown on the website. They do not edit records, access private accounts, execute investments or send messages. Browser WebMCP controls are a [separate interface](https://www.singularity.capital/docs#webmcp) and are not part of this HTTP MCP server.
+
+The live endpoint is operated at `www.singularity.capital`; a commit to this snapshot repository does not deploy it. Consult the [API documentation](https://www.singularity.capital/docs) for current caching and error behavior. If a request fails, report the endpoint, method, HTTP status and public error code without credentials or private client logs.
+
+## Source snapshot
+
+The copied MCP implementation is version **1.1.0**.
 
 The TypeScript implementation and discovery routes are copied without changes from the website source revision identified in `SOURCE-MANIFEST.json`. The manifest records SHA-256 checksums for every copied file. The source snapshot includes the complete local import closure of the MCP endpoint; no Git history is included.
 
