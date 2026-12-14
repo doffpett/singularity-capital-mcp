@@ -23,6 +23,8 @@ This repository provides source for review and integration into a Next.js applic
 
 For a direct public REST check, use `GET https://www.singularity.capital/api/v1/investments?query=Appfarm&limit=5`. Read result counts from the current response and limit company information to the fields actually returned.
 
+Implementation release 1.2.0 supports two optional inputs. `get_company` accepts `language` with `en` as the default and `nb` for Norwegian Bokmål. `list_investments` accepts `sort` with `name` as the default and `category` for category followed by company name. Confirm these inputs in the live tool schemas before using them. Matching HTTP requests are `GET /api/company?language=nb` and `GET /api/investments?sort=category` on the canonical website origin.
+
 ## Maintain the snapshot
 
 - Keep documentation changes separate from implementation or Registry metadata changes. A documentation-only change must leave copied source, `SOURCE-MANIFEST.json` and `server.json` unchanged.

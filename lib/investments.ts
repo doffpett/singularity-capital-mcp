@@ -38,13 +38,27 @@ const investmentSchema = z.object({
 
 const responseSchema = z.object({ result: z.array(investmentSchema) })
 
+export const INVESTMENT_SORTS = ["name", "category"] as const
+export type InvestmentSort = typeof INVESTMENT_SORTS[number]
+
+export function sortPublicInvestments(investments: Investment[], sort: InvestmentSort = "name"): Investment[] {
+  // Keep the legacy CMS name order exactly, including its handling of equal names.
+  if (sort === "name") return investments
+  const compare = (left: string, right: string) => left.toLowerCase().localeCompare(right.toLowerCase(), "en")
+  return [...investments].sort((left, right) =>
+    compare(left.category, right.category)
+    || compare(left.name, right.name)
+    || left._id.localeCompare(right._id, "en"),
+  )
+}
+
 const query = `*[_type == "investment"] | order(name asc) {
   _id, name, description, shortDescription, icon, url, category,
   founded, invested, status, logo { asset-> { url } }
 }`
 
 /** Public CMS data shared by the website, REST API and MCP tools. */
-export async function getPublicInvestments(): Promise<Investment[]> {
+export async function getPublicInvestments(sort: InvestmentSort = "name"): Promise<Investment[]> {
   const { projectId, dataset, apiVersion } = sanityClient.config()
   const url = new URL(`https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}`)
   url.searchParams.set("query", query)
@@ -58,5 +72,5 @@ export async function getPublicInvestments(): Promise<Investment[]> {
   if (!response.ok) throw new Error(`Portfolio source returned HTTP ${response.status}`)
 
   // Reject malformed source responses rather than substituting invented investments.
-  return responseSchema.parse(await response.json()).result
+  return sortPublicInvestments(responseSchema.parse(await response.json()).result, sort)
 }

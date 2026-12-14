@@ -13,6 +13,24 @@ export const COMPANY = {
   focus: ["AI and automation", "Financial infrastructure", "Developer tools", "Human-centered software", "New models of work"],
 } as const
 
+export const COMPANY_LANGUAGES = ["en", "nb"] as const
+export type CompanyLanguage = typeof COMPANY_LANGUAGES[number]
+
+/** Hand-translated public facts shared by REST and MCP. */
+export function getPublicCompany(language: CompanyLanguage = "en") {
+  return {
+    ...COMPANY,
+    description: language === "nb"
+      ? "Singularity Capital AS er et investeringsselskap i Bergen, Norge, som investerer i mennesker, teknologi og ideer for en mer effektiv og mer menneskelig fremtid."
+      : COMPANY.description,
+    location: language === "nb" ? "Bergen, Norge" : COMPANY.location,
+    focus: language === "nb"
+      ? ["KI og automatisering", "Finansiell infrastruktur", "Utviklerverktøy", "Programvare med mennesket i sentrum", "Nye arbeidsformer"]
+      : [...COMPANY.focus],
+    url: SITE_URL,
+  }
+}
+
 export const ORGANIZATION_DATA = {
   "@context": "https://schema.org",
   "@graph": [

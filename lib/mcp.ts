@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
-import { getPublicInvestments } from "@/lib/investments"
-import { COMPANY, SITE_URL } from "@/lib/site"
+import { getPublicInvestments, INVESTMENT_SORTS } from "@/lib/investments"
+import { COMPANY_LANGUAGES, getPublicCompany, SITE_URL } from "@/lib/site"
 import { investmentSearchInputSchema, InvestmentSearchError, searchInvestments } from "@/lib/investment-search"
 
 export const MCP_TOOL_NAMES = ["get_company", "list_investments", "search_investments"] as const
@@ -9,7 +9,7 @@ export const MCP_TOOL_NAMES = ["get_company", "list_investments", "search_invest
 export const MCP_SERVER = {
   name: "capital.singularity.www/public-information",
   title: "Singularity Capital public information",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Read public company details and the published investment portfolio of Singularity Capital AS.",
   websiteUrl: `${SITE_URL}/docs`,
   icons: [{ src: `${SITE_URL}/icon-dark-32x32.png`, mimeType: "image/png", sizes: ["32x32"] }],
@@ -79,12 +79,14 @@ export function createPublicMcpServer() {
       title: "Get company details",
       description:
         "Get the public identity, investment focus, founder and contact details of Singularity Capital AS in Bergen, Norway.",
-      inputSchema: z.object({}).strict(),
+      inputSchema: z.object({
+        language: z.enum(COMPANY_LANGUAGES).optional().describe("Use nb for Norwegian Bokmål or en for English (default). Applies to the description, investment focus and location."),
+      }).strict(),
       outputSchema: z.object({ company: companySchema }).strict(),
       annotations: readOnlyAnnotations,
     },
-    async () => {
-      const output = { company: { ...COMPANY, focus: [...COMPANY.focus], url: SITE_URL } }
+    async ({ language }) => {
+      const output = { company: getPublicCompany(language) }
       return {
         content: [{ type: "text", text: JSON.stringify(output) }],
         structuredContent: output,
@@ -98,7 +100,9 @@ export function createPublicMcpServer() {
       title: "List published investments",
       description:
         "List all investments published in the Singularity Capital website portfolio, including descriptions, categories, status and company links. Returns an error if the public source is unavailable.",
-      inputSchema: z.object({}).strict(),
+      inputSchema: z.object({
+        sort: z.enum(INVESTMENT_SORTS).optional().describe("Use name for the published order (default) or category to group companies by category and then by name, ignoring case."),
+      }).strict(),
       outputSchema: z.object({
         investments: z.array(investmentSchema),
         total: z.number().int().nonnegative(),
@@ -106,9 +110,9 @@ export function createPublicMcpServer() {
       }).strict(),
       annotations: readOnlyAnnotations,
     },
-    async () => {
+    async ({ sort }) => {
       try {
-        const investments = await getPublicInvestments()
+        const investments = await getPublicInvestments(sort)
         const output = { investments, total: investments.length, source: `${SITE_URL}/portfolio` }
         return {
           content: [{ type: "text", text: JSON.stringify(output) }],
