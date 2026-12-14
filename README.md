@@ -14,11 +14,15 @@ In an MCP-compatible client, add `https://www.singularity.capital/mcp` as a **St
 
 After initialization, call `tools/list` to discover the current schemas.
 
+Implementation **1.2.0** adds the optional `language` and `sort` inputs. Check the live `tools/list` response before using them.
+
 | Tool | Input | Result |
 | --- | --- | --- |
-| `get_company` | `{}` | Company identity, investment focus and public contact details. |
-| `list_investments` | `{}` | Complete published portfolio, total and source URL. |
+| `get_company` | Optional `language`, either `en` (default) or `nb` (Norwegian Bokmål) | Public profile with the description, investment focus and location in the selected language. |
+| `list_investments` | Optional `sort`, either `name` (default) or `category` | Complete published portfolio, total and source URL. Category sorting orders by category, then company name. |
 | `search_investments` | Optional `query`, `category`, `status`, `limit`, `cursor` | Matching `items`, `total`, `limit`, `hasMore` and `nextCursor`. |
+
+An empty argument object remains valid for `get_company` and `list_investments`. For Norwegian company information, call `get_company` with `{"language":"nb"}`. To group the full portfolio by category, call `list_investments` with `{"sort":"category"}`.
 
 For example, ask the client to find a published investment by company name. This MCP request searches for Appfarm. Inspect the current results before reporting a match or portfolio count.
 
@@ -45,6 +49,8 @@ curl --fail --silent --show-error \
 
 [Company JSON](https://www.singularity.capital/api/company), [portfolio JSON](https://www.singularity.capital/api/investments) and [Markdown MCP instructions](https://www.singularity.capital/docs/mcp.md) are also available. The REST endpoints are part of the live website. This repository contains the MCP source snapshot.
 
+The matching HTTP options for release 1.2.0 are [company information in Norwegian Bokmål](https://www.singularity.capital/api/company?language=nb) at `GET /api/company?language=nb` and [the portfolio sorted by category](https://www.singularity.capital/api/investments?sort=category) at `GET /api/investments?sort=category`. Omitting these parameters selects English and company-name sorting respectively. The portfolio HTTP response remains an array.
+
 ## Scope and operation
 
 The three tools are limited to reading the published information shown on the website. Browser WebMCP controls are available through a [separate interface](https://www.singularity.capital/docs#webmcp).
@@ -53,7 +59,7 @@ The live endpoint is operated at `www.singularity.capital`. Deployment is manage
 
 ## Source snapshot
 
-The copied MCP implementation is version **1.1.0**.
+This snapshot contains MCP implementation **1.2.0**. `SOURCE-MANIFEST.json` identifies its source revision and version.
 
 The TypeScript implementation and discovery routes are copied without changes from the website source revision identified in `SOURCE-MANIFEST.json`. The manifest records SHA-256 checksums for every copied file. The source snapshot includes the complete local import closure of the MCP endpoint; no Git history is included.
 
@@ -85,7 +91,7 @@ The original `@/*` imports are preserved and configured in `tsconfig.json`. Port
 
 ## Registry metadata
 
-`server.json` describes Registry release **1.1.1**, a metadata-only update adding `https://github.com/doffpett/singularity-capital-mcp` as the source repository. The MCP implementation and live server handshake remain **1.1.0**; no server behavior or source has changed. The [official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/capital.singularity.www%2Fpublic-information/versions/latest) shows the currently published metadata.
+`server.json` describes Registry release **1.1.1**, a metadata-only update adding `https://github.com/doffpett/singularity-capital-mcp` as the source repository. The live implementation is **1.2.0**. Registry metadata has its own version and publication lifecycle. Read the live MCP initialization response to verify the deployed implementation version. The [official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/capital.singularity.www%2Fpublic-information/versions/latest) shows the currently published metadata.
 
 ## Rights
 

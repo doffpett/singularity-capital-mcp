@@ -1,17 +1,17 @@
 {
-  "snapshotDate": "2026-12-11",
-  "sourceCommit": "63d3d1c0e516d08e97eaf3b47fa966c13360e8bf",
+  "snapshotDate": "2026-12-14",
+  "sourceCommit": "a2b753ee76bad78cc1be6b298681f228cf6be9b4",
   "serverName": "capital.singularity.www/public-information",
-  "serverVersion": "1.1.0",
+  "serverVersion": "1.2.0",
   "sha256": {
     "app/mcp/route.ts": "cf0a2117d4b2386cfc0175b6ad3378b309bf7abf4a34f6017985aa4516e8b3e3",
     "app/mcp/server-card/route.ts": "90b6438feed2358e23d8a3f0dabf62773089f548656e5089ba3aeabed069e9ba",
     "app/.well-known/mcp/route.ts": "80434bda2efd84e77bdc2c702c57e36e39a28d77d11afd128e3f2c78276f3a26",
-    "lib/mcp.ts": "4bda010c5a4d91e4b7ed6f18fa43574b3ab460ce8459c242e1a74507d591d89d",
-    "lib/investments.ts": "cad20364b99a1207410af1e3ec173215ef2181c4532a1357c80c669283470c4c",
+    "lib/mcp.ts": "59893369e58191d8dd82d8f0754e86b33b2ede79cdc230a990ac627f41d3b4e4",
+    "lib/investments.ts": "e113d8be3707e310abceef48b7a1cf63b32a31889bba253fd1e2800813dd2a8d",
     "lib/investment-search.ts": "9809df406d3fa354e22edb48c9f3d6ee2caaa69ecfd7e0afa0d112d4f27c043e",
     "lib/sanity.ts": "339f6a9603135fe23b106525938e55e017b0611448b8fd30161e189aabcbf298",
-    "lib/site.ts": "3c84a09f517836e9332568def8f64db3e0e119a3b5cad98d87895a27ab9231ee"
+    "lib/site.ts": "ae183ae4a246d67fe4d36b4f18d8f92be92d388dca27731e1ba8051dbb9e9ee2"
   },
   "registryDescriptor": {
     "sourceVersion": "1.1.0",
